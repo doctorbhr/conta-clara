@@ -1,0 +1,543 @@
+<!DOCTYPE html>
+<html lang="pt-BR" data-view="rescisao">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Calculadora de rescisão: quanto você recebe ao sair | Conta Clara</title>
+<meta name="description" content="Estime saldo de salário, aviso prévio, 13º, férias e multa do FGTS na demissão, no pedido de demissão ou no acordo.">
+<link rel="canonical" href="https://doctorbhr.github.io/conta-clara/rescisao.html">
+<meta property="og:type" content="website">
+<meta property="og:locale" content="pt_BR">
+<meta property="og:site_name" content="Conta Clara">
+<meta property="og:title" content="Calculadora de rescisão: quanto você recebe ao sair | Conta Clara">
+<meta property="og:description" content="Estime saldo de salário, aviso prévio, 13º, férias e multa do FGTS na demissão, no pedido de demissão ou no acordo.">
+<meta property="og:url" content="https://doctorbhr.github.io/conta-clara/rescisao.html">
+<meta name="twitter:card" content="summary">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,600;12..96,800&family=Public+Sans:wght@400;500;600&display=swap" rel="stylesheet">
+<script src="config.js"></script>
+<style>
+:root {
+  color-scheme: light;
+  --bg: #EAF1EE;
+  --ink: #12231F;
+  --muted: #4A5E58;
+  --line: #BDCEC7;
+  --panel: #F8FBFA;
+  --accent: #2346E8;
+  --accent-ink: #FFFFFF;
+  --hl: #FFD84D;
+  --neg: #A8231B;
+  --paper: #FFFDF4;
+  --paper-ink: #1A211F;
+  --paper-muted: #5B655F;
+  --paper-line: #C9C6B4;
+  --display: "Bricolage Grotesque", "Trebuchet MS", "Segoe UI", sans-serif;
+  --body: "Public Sans", "Segoe UI", system-ui, -apple-system, Arial, sans-serif;
+  box-sizing: border-box;
+  padding-top: env(safe-area-inset-top, 0px);
+  padding-bottom: env(safe-area-inset-bottom, 0px);
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    color-scheme: dark;
+    --bg: #0E1916;
+    --ink: #E5EEEA;
+    --muted: #9DB2AB;
+    --line: #2A3B36;
+    --panel: #15231F;
+    --accent: #8DA2FF;
+    --accent-ink: #0A1030;
+    --neg: #FF8A80;
+  }
+}
+:root[data-theme="dark"] {
+  color-scheme: dark;
+  --bg: #0E1916;
+  --ink: #E5EEEA;
+  --muted: #9DB2AB;
+  --line: #2A3B36;
+  --panel: #15231F;
+  --accent: #8DA2FF;
+  --accent-ink: #0A1030;
+  --neg: #FF8A80;
+}
+html { scroll-padding-top: env(safe-area-inset-top, 0px); }
+*, *::before, *::after { box-sizing: inherit; }
+body {
+  margin: 0;
+  background: var(--bg);
+  color: var(--ink);
+  font-family: var(--body);
+  font-size: 1rem;
+  line-height: 1.55;
+  -webkit-text-size-adjust: 100%;
+}
+a { color: inherit; }
+:focus-visible { outline: 3px solid var(--accent); outline-offset: 2px; border-radius: 4px; }
+.wrap { max-width: 1060px; margin: 0 auto; padding: 0 20px; }
+
+/* Cabeçalho */
+.top { padding: 22px 0 0; }
+.brand {
+  font-family: var(--display); font-weight: 800; font-size: 1.5rem; letter-spacing: -0.02em;
+  margin: 0; display: inline-block; text-decoration: none;
+  background: var(--hl); color: #1A1A12; padding: 2px 10px 3px; border-radius: 4px;
+}
+.tagline { margin: 10px 0 0; max-width: 46ch; color: var(--muted); }
+.nav { display: flex; gap: 4px; margin: 22px 0 0; overflow-x: auto; border-bottom: 1.5px solid var(--line); scrollbar-width: none; }
+.nav::-webkit-scrollbar { display: none; }
+.nav a {
+  flex: none; padding: 12px 16px 11px; text-decoration: none; font-weight: 500; color: var(--muted);
+  border-bottom: 4px solid transparent; margin-bottom: -1.5px; white-space: nowrap;
+}
+.nav a:hover { color: var(--ink); }
+.nav a[aria-current="page"] { color: var(--ink); font-weight: 600; border-bottom-color: var(--accent); }
+
+/* Visões */
+.view { padding: 32px 0 8px; }
+.view[hidden] { display: none; }
+.view h1 {
+  font-family: var(--display); font-weight: 800; letter-spacing: -0.025em;
+  font-size: clamp(2rem, 5vw + 0.5rem, 3.25rem); line-height: 1.04; margin: 0 0 10px;
+}
+.lede { margin: 0 0 28px; max-width: 54ch; color: var(--muted); font-size: 1.05rem; }
+.grid { display: grid; gap: 32px; align-items: start; }
+@media (min-width: 860px) { .grid { grid-template-columns: minmax(0, 1fr) 420px; gap: 48px; } }
+
+/* Formulário */
+.form { display: grid; gap: 18px; }
+.row2 { display: grid; gap: 18px; grid-template-columns: 1fr; }
+@media (min-width: 520px) { .row2 { grid-template-columns: 1fr 1fr; } }
+.f { display: block; }
+.f > span { display: block; font-weight: 600; font-size: 0.95rem; margin-bottom: 6px; }
+.f small { display: block; color: var(--muted); font-size: 0.85rem; margin-top: 5px; }
+.f input, .f select {
+  width: 100%; font: inherit; font-size: 1rem; color: var(--ink); background: var(--panel);
+  border: 1.5px solid var(--line); border-radius: 8px; padding: 12px 14px; min-height: 48px;
+}
+.f input:hover, .f select:hover { border-color: var(--muted); }
+.f input:focus, .f select:focus { border-color: var(--accent); outline: 3px solid color-mix(in srgb, var(--accent) 30%, transparent); outline-offset: 0; }
+.money { position: relative; }
+.money::before { content: "R$"; position: absolute; left: 14px; top: 13px; color: var(--muted); font-weight: 500; pointer-events: none; }
+.money input { padding-left: 44px; }
+.check { display: flex; gap: 12px; align-items: flex-start; padding: 14px; border: 1.5px solid var(--line); border-radius: 8px; background: var(--panel); cursor: pointer; }
+.check input { width: 20px; height: 20px; margin: 2px 0 0; accent-color: var(--accent); flex: none; }
+.check b { display: block; font-weight: 600; }
+.check small { color: var(--muted); font-size: 0.88rem; }
+details.how { border-top: 1.5px solid var(--line); padding-top: 14px; }
+details.how summary { cursor: pointer; font-weight: 600; }
+details.how p, details.how li { color: var(--muted); font-size: 0.95rem; max-width: 62ch; }
+details.how ul { padding-left: 20px; margin: 8px 0 0; }
+
+/* Holerite (resultado) */
+.result { position: relative; }
+@media (min-width: 860px) { .result { position: sticky; top: calc(16px + env(safe-area-inset-top, 0px)); } }
+.receipt-body {
+  background: var(--paper); color: var(--paper-ink); padding: 26px 24px 20px; border-radius: 4px 4px 0 0;
+  box-shadow: 0 1px 0 rgba(0,0,0,.08);
+  border-top: 6px solid var(--accent);
+}
+.receipt-body h2 { font-family: var(--display); font-weight: 800; font-size: 1.25rem; margin: 0 0 14px; letter-spacing: -0.01em; }
+.lines { list-style: none; margin: 0; padding: 0; font-variant-numeric: tabular-nums; }
+.line { display: flex; justify-content: space-between; align-items: baseline; gap: 16px; padding: 8px 0; border-bottom: 1px dashed var(--paper-line); }
+.line .l { min-width: 0; }
+.line .v { font-weight: 600; white-space: nowrap; }
+.line.minus .v { color: var(--neg); }
+.line.sub { font-size: 0.9rem; color: var(--paper-muted); }
+.line.sub .v { font-weight: 500; }
+.line.head { display: block; border-bottom: 0; padding: 18px 0 4px; font-weight: 700; font-size: 0.95rem; color: var(--paper-muted); }
+.total { margin-top: 16px; padding: 14px 14px 12px; background: var(--hl); color: #1A1A12; border-radius: 4px; }
+.total .t-l { display: block; font-size: 0.92rem; font-weight: 600; }
+.total .t-v { display: block; font-family: var(--display); font-weight: 800; font-size: clamp(1.9rem, 6vw, 2.5rem); line-height: 1.1; letter-spacing: -0.02em; font-variant-numeric: tabular-nums; }
+.notes { margin: 16px 0 0; padding: 0; list-style: none; font-size: 0.86rem; color: var(--paper-muted); }
+.notes li + li { margin-top: 6px; }
+.edge { height: 10px; background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='10' viewBox='0 0 16 10'%3E%3Cpath d='M0 0H16L8 10Z' fill='%23FFFDF4'/%3E%3C/svg%3E") repeat-x left top / 16px 10px; }
+.empty { margin: 0; padding: 36px 8px 28px; color: var(--paper-muted); text-align: left; }
+.empty strong { display: block; color: var(--paper-ink); font-size: 1.05rem; margin-bottom: 4px; }
+.err { margin: 12px 0 0; padding: 10px 12px; border-left: 4px solid var(--neg); background: #FBE9E7; color: #5B1410; font-size: 0.92rem; border-radius: 2px; }
+
+/* Gráfico de financiamento */
+.chart { margin: 22px 0 0; }
+.chart-title { font-weight: 700; font-size: 0.95rem; margin: 0 0 10px; color: var(--paper-muted); }
+.bars { display: flex; align-items: flex-end; gap: 3px; height: 120px; border-bottom: 1.5px solid var(--paper-ink); }
+.bar { flex: 1 1 0; min-width: 4px; display: flex; flex-direction: column; justify-content: flex-end; height: 100%; }
+.seg-j { background: repeating-linear-gradient(45deg, var(--paper-ink) 0 2px, var(--hl) 2px 5px); }
+.seg-a { background: var(--accent); }
+.seg-x { background: var(--paper-line); }
+.axis { display: flex; justify-content: space-between; font-size: 0.78rem; color: var(--paper-muted); margin-top: 4px; }
+.legend { display: flex; flex-wrap: wrap; gap: 6px 16px; margin-top: 10px; font-size: 0.82rem; color: var(--paper-muted); }
+.legend i { display: inline-block; width: 12px; height: 12px; margin-right: 6px; vertical-align: -1px; }
+.legend .seg-j { outline: 1px solid var(--paper-ink); }
+
+
+.debts { display: grid; gap: 12px; }
+.debt { display: grid; gap: 12px; grid-template-columns: 1fr 1fr; padding: 14px; border: 1.5px solid var(--line); border-radius: 8px; background: var(--panel); }
+.debt .f input, .debt .f select { background: var(--bg); }
+.debt .span2 { grid-column: 1 / -1; }
+.debt-actions { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; }
+.btn { font: inherit; font-weight: 600; min-height: 44px; padding: 0 16px; border-radius: 8px; border: 1.5px solid var(--line); background: var(--panel); color: var(--ink); cursor: pointer; }
+.btn:hover { border-color: var(--muted); }
+.btn.primary { background: var(--accent); border-color: var(--accent); color: var(--accent-ink); }
+.btn.small { min-height: 36px; padding: 0 12px; font-size: 0.9rem; font-weight: 500; }
+.debt .btn { justify-self: start; }
+.meter { margin: 6px 0 0; height: 14px; background: var(--paper-line); border-radius: 2px; position: relative; overflow: hidden; }
+.meter i { position: absolute; left: 0; top: 0; bottom: 0; background: var(--accent); }
+.meter i.over { background: var(--neg); }
+.meter-cap { display: flex; justify-content: space-between; font-size: 0.78rem; color: var(--paper-muted); margin-top: 4px; }
+
+
+.ledger { list-style: none; margin: 0; padding: 0; border-top: 1.5px solid var(--line); }
+.ledger li { display: grid; grid-template-columns: 1fr auto; gap: 2px 12px; padding: 12px 0; border-bottom: 1px solid var(--line); align-items: center; }
+.ledger .d { font-weight: 600; }
+.ledger .m { grid-column: 1; color: var(--muted); font-size: 0.85rem; }
+.ledger .val { font-weight: 600; text-align: right; font-variant-numeric: tabular-nums; }
+.ledger .val.out { color: var(--neg); }
+.ledger .val.in { color: var(--ink); }
+.ledger button { grid-column: 2; justify-self: end; }
+.hint { color: var(--muted); font-size: 0.88rem; margin: 6px 0 0; }
+.btn-row { margin-top: 16px; }
+.msg { margin: 0; padding: 10px 12px; border-left: 4px solid var(--neg); background: var(--panel); color: var(--ink); font-size: 0.92rem; border-radius: 2px; }
+
+
+.faq { margin: 40px 0 0; max-width: 720px; }
+.faq h2 { font-family: var(--display); font-weight: 800; font-size: 1.35rem; margin: 0 0 8px; letter-spacing: -0.01em; }
+.faq details { border-top: 1.5px solid var(--line); padding: 12px 0; }
+.faq details:last-child { border-bottom: 1.5px solid var(--line); }
+.faq summary { cursor: pointer; font-weight: 600; }
+.faq p { margin: 8px 0 0; color: var(--muted); }
+.pro-list { margin: 0 0 24px; padding: 0; list-style: none; display: grid; gap: 12px; max-width: 640px; }
+.pro-list li { background: var(--panel); border: 1.5px solid var(--line); border-radius: 8px; padding: 14px 16px; }
+.pro-list b { display: block; font-family: var(--display); font-size: 1.1rem; }
+.pro-list span { color: var(--muted); font-size: 0.95rem; }
+.cta { display: inline-block; text-decoration: none; font-weight: 700; padding: 14px 22px; border-radius: 8px; background: var(--accent); color: var(--accent-ink); margin: 0 12px 12px 0; }
+.cta.alt { background: transparent; color: var(--ink); border: 2px solid var(--ink); padding: 12px 20px; }
+.cta[hidden] { display: none; }
+.soon { color: var(--muted); max-width: 60ch; }
+.legal-links a { margin-right: 16px; }
+
+/* Rodapé */
+.foot { margin-top: 56px; padding: 28px 0 40px; border-top: 1.5px solid var(--line); color: var(--muted); font-size: 0.92rem; }
+.foot p { max-width: 70ch; margin: 0 0 12px; }
+.foot details { margin-top: 14px; }
+.foot summary { cursor: pointer; font-weight: 600; color: var(--ink); }
+.foot table { border-collapse: collapse; margin-top: 10px; font-variant-numeric: tabular-nums; }
+.foot th, .foot td { text-align: left; padding: 4px 18px 4px 0; border-bottom: 1px solid var(--line); font-weight: 400; }
+.foot th { font-weight: 600; color: var(--ink); }
+.tablewrap { overflow-x: auto; max-width: 100%; }
+noscript p { padding: 20px; }
+@media (prefers-reduced-motion: reduce) { * { scroll-behavior: auto !important; transition: none !important; } }
+</style>
+<!-- MÉTRICAS (opcional): cole aqui o script do serviço de métricas que você escolher, por exemplo um serviço que respeite a privacidade. -->
+</head>
+<body>
+<header class="top wrap">
+  <a class="brand" href="index.html">Conta Clara</a>
+  <p class="tagline">Calculadoras de dinheiro do dia a dia. Você digita seus números e a conta aparece aberta, linha por linha.</p>
+  <nav class="nav" aria-label="Calculadoras">
+    <a id="n-ferias" href="index.html">Férias</a>
+    <a id="n-decimo-terceiro" href="decimo-terceiro.html">13º salário</a>
+    <a id="n-rescisao" href="rescisao.html">Rescisão</a>
+    <a id="n-financiamento" href="financiamento.html">Financiamento</a>
+    <a id="n-renda-fixa" href="cdb-ou-poupanca.html">CDB x poupança</a>
+    <a id="n-dividas" href="dividas.html">Dívidas</a>
+    <a id="n-mei" href="limite-mei.html">Limite do MEI</a>
+    <a id="n-caixa" href="meu-caixa.html">Meu caixa</a>
+    <a id="n-pro" href="pro.html">Pro</a>
+  </nav>
+</header>
+
+<main class="wrap">
+<noscript><p>Para usar as calculadoras, ative o JavaScript no navegador.</p></noscript>
+
+<!-- FÉRIAS -->
+<section class="view" id="v-ferias" data-calc="ferias" hidden>
+  <h1>Quanto você recebe de férias</h1>
+  <p class="lede">Veja o valor das férias com o terço constitucional, o abono de 10 dias e os descontos estimados de INSS e Imposto de Renda.</p>
+  <div class="grid">
+    <div class="form">
+      <div class="row2">
+        <label class="f"><span>Salário bruto mensal</span><div class="money"><input id="fe-sal" inputmode="decimal" autocomplete="off" placeholder="3.500,00"></div></label>
+        <label class="f"><span>Horas extras e comissões (média)</span><div class="money"><input id="fe-ext" inputmode="decimal" autocomplete="off" placeholder="0,00"></div><small>Opcional. Some a média mensal dos últimos 12 meses.</small></label>
+      </div>
+      <label class="check"><input type="checkbox" id="fe-vender"><span><b>Vender 10 dias de férias</b><small>Você descansa 20 dias e recebe o abono pecuniário dos outros 10.</small></span></label>
+      <label class="f"><span>Dependentes no Imposto de Renda</span><select id="fe-dep"></select></label>
+      <details class="how"><summary>Como calculamos</summary>
+        <ul>
+          <li>Férias = (salário ÷ 30) × dias de descanso, mais 1/3 constitucional.</li>
+          <li>O abono de 10 dias, com seu 1/3, não tem desconto de INSS nem de IR.</li>
+          <li>INSS e IR usam as tabelas de 2026 listadas no rodapé e o desconto simplificado quando ele compensa mais.</li>
+          <li>Faltas sem justificativa durante o ano podem reduzir os dias de férias. Essa regra não está na conta.</li>
+        </ul>
+      </details>
+    </div>
+    <div class="result" aria-live="polite"><div id="r-ferias"></div></div>
+  </div>
+
+  <div class="faq"><h2>Perguntas frequentes</h2><details><summary>Como é calculado o valor das férias?</summary><p>O salário, somado à média de horas extras e comissões quando existir, é dividido por 30 e multiplicado pelos dias de descanso. Depois soma-se o terço constitucional.</p></details><details><summary>O que significa vender 10 dias de férias?</summary><p>É o abono pecuniário. Você descansa 20 dias e recebe em dinheiro o valor de 10 dias, também com o terço. O abono entra no total, mas fica fora dos descontos de INSS e Imposto de Renda.</p></details><details><summary>O resultado é exato?</summary><p>É uma estimativa. Faltas, convenção coletiva e regras do contrato podem mudar o valor. Confirme com o RH ou com o contador da empresa.</p></details></div>
+</section>
+
+<!-- 13º -->
+<section class="view" id="v-decimo-terceiro" data-calc="decimo" hidden>
+  <h1>Seu 13º salário, parcela por parcela</h1>
+  <p class="lede">Calcule o valor bruto, os descontos e quanto cai na primeira e na segunda parcela.</p>
+  <div class="grid">
+    <div class="form">
+      <div class="row2">
+        <label class="f"><span>Salário bruto mensal</span><div class="money"><input id="dt-sal" inputmode="decimal" autocomplete="off" placeholder="3.500,00"></div></label>
+        <label class="f"><span>Horas extras e comissões (média)</span><div class="money"><input id="dt-ext" inputmode="decimal" autocomplete="off" placeholder="0,00"></div><small>Opcional.</small></label>
+      </div>
+      <div class="row2">
+        <label class="f"><span>Meses trabalhados no ano</span><input id="dt-meses" type="number" min="1" max="12" step="1" value="12" inputmode="numeric"><small>Conta o mês em que você trabalhou 15 dias ou mais.</small></label>
+        <label class="f"><span>Dependentes no Imposto de Renda</span><select id="dt-dep"></select></label>
+      </div>
+      <details class="how"><summary>Como calculamos</summary>
+        <ul>
+          <li>13º bruto = (salário + médias) ÷ 12 × meses trabalhados.</li>
+          <li>A primeira parcela é 50% do valor, sem descontos, e vai até 30 de novembro.</li>
+          <li>A segunda parcela vem com INSS e IR descontados do total e vai até 20 de dezembro.</li>
+        </ul>
+      </details>
+    </div>
+    <div class="result" aria-live="polite"><div id="r-decimo"></div></div>
+  </div>
+
+  <div class="faq"><h2>Perguntas frequentes</h2><details><summary>Quando cai cada parcela do 13º?</summary><p>Pela legislação, a primeira parcela vai até 30 de novembro e a segunda até 20 de dezembro. A calculadora mostra quanto cai em cada uma.</p></details><details><summary>Por que a segunda parcela costuma ser menor?</summary><p>A primeira vem sem descontos. O INSS e o Imposto de Renda do valor total saem na segunda parcela.</p></details><details><summary>Entrei no meio do ano. Como conto os meses?</summary><p>Cada mês trabalhado com 15 dias ou mais vale 1/12 do 13º. Informe na calculadora quantos meses entram na conta.</p></details></div>
+</section>
+
+<!-- RESCISÃO -->
+<section class="view" id="v-rescisao" data-calc="rescisao" hidden>
+  <h1>Quanto você recebe na rescisão</h1>
+  <p class="lede">Escolha como o contrato terminou e veja cada verba: saldo de salário, aviso, 13º, férias e multa do FGTS.</p>
+  <div class="grid">
+    <div class="form">
+      <label class="f"><span>Como o contrato terminou</span>
+        <select id="re-tipo">
+          <option value="sem_justa">Demissão sem justa causa</option>
+          <option value="pedido">Pedido de demissão</option>
+          <option value="acordo">Acordo entre empresa e empregado</option>
+          <option value="justa">Demissão por justa causa</option>
+        </select>
+      </label>
+      <div class="row2">
+        <label class="f"><span>Data de admissão</span><input id="re-adm" type="date"></label>
+        <label class="f"><span>Data de saída</span><input id="re-dem" type="date"></label>
+      </div>
+      <div class="row2">
+        <label class="f"><span>Salário bruto mensal</span><div class="money"><input id="re-sal" inputmode="decimal" autocomplete="off" placeholder="3.500,00"></div></label>
+        <label class="f"><span>Horas extras e comissões (média)</span><div class="money"><input id="re-ext" inputmode="decimal" autocomplete="off" placeholder="0,00"></div><small>Opcional.</small></label>
+      </div>
+      <label class="f" id="re-aviso-wrap"><span>Aviso prévio</span><select id="re-aviso"></select></label>
+      <div class="row2">
+        <label class="f"><span>Períodos de férias vencidas</span>
+          <select id="re-venc"><option value="0">Nenhum</option><option value="1">1 período</option><option value="2">2 períodos</option></select>
+          <small>Férias de 12 meses já completos que você ainda não tirou.</small>
+        </label>
+        <label class="f"><span>Saldo do FGTS</span><div class="money"><input id="re-fgts" inputmode="decimal" autocomplete="off" placeholder="0,00"></div><small>Veja no extrato do app FGTS. Serve para calcular a multa.</small></label>
+      </div>
+      <details class="how"><summary>Como calculamos</summary>
+        <ul>
+          <li>Saldo de salário = salário ÷ 30 × dias trabalhados no mês da saída.</li>
+          <li>Aviso prévio indenizado = 30 dias + 3 por ano completo de trabalho, até 90. No acordo, paga-se metade.</li>
+          <li>O aviso indenizado conta como tempo trabalhado para o 13º e as férias proporcionais.</li>
+          <li>13º e férias proporcionais contam 1/12 por mês com 15 dias ou mais. Não são pagos na justa causa.</li>
+          <li>Multa do FGTS: 40% do saldo na demissão sem justa causa e 20% no acordo.</li>
+          <li>O INSS é calculado sobre o saldo de salário e sobre o 13º. O Imposto de Renda não está incluído.</li>
+        </ul>
+      </details>
+    </div>
+    <div class="result" aria-live="polite"><div id="r-rescisao"></div></div>
+  </div>
+
+  <div class="faq"><h2>Perguntas frequentes</h2><details><summary>O que entra no cálculo da rescisão?</summary><p>Saldo de salário, aviso prévio indenizado quando houver, 13º e férias proporcionais com um terço, férias vencidas e a multa do FGTS, conforme o tipo de saída que você escolher.</p></details><details><summary>Como funciona o aviso prévio?</summary><p>São 30 dias, mais 3 dias por ano completo de trabalho, até o limite de 90. Se a empresa dispensa você de cumprir, ela paga esses dias. No acordo entre as partes, o aviso indenizado é pela metade.</p></details><details><summary>A calculadora inclui o Imposto de Renda?</summary><p>Não. Ela estima o INSS sobre o saldo de salário e sobre o 13º, mas o Imposto de Renda sobre as verbas não está incluído e pode reduzir o valor final.</p></details></div>
+</section>
+
+<!-- FINANCIAMENTO -->
+<section class="view" id="v-financiamento" data-calc="fin" hidden>
+  <h1>Quanto um financiamento custa de verdade</h1>
+  <p class="lede">Compare o valor do bem com o total que você paga no fim, juros incluídos, na tabela Price ou no SAC.</p>
+  <div class="grid">
+    <div class="form">
+      <div class="row2">
+        <label class="f"><span>Valor do bem</span><div class="money"><input id="fi-valor" inputmode="decimal" autocomplete="off" placeholder="50.000,00"></div></label>
+        <label class="f"><span>Entrada</span><div class="money"><input id="fi-ent" inputmode="decimal" autocomplete="off" placeholder="10.000,00"></div></label>
+      </div>
+      <div class="row2">
+        <label class="f"><span>Prazo em meses</span><input id="fi-meses" type="number" min="1" max="420" step="1" inputmode="numeric" placeholder="48"></label>
+        <label class="f"><span>Sistema de amortização</span>
+          <select id="fi-sis"><option value="price">Price (parcelas iguais)</option><option value="sac">SAC (parcelas decrescentes)</option></select>
+        </label>
+      </div>
+      <div class="row2">
+        <label class="f"><span>Taxa de juros (%)</span><input id="fi-taxa" inputmode="decimal" autocomplete="off" placeholder="1,50"></label>
+        <label class="f"><span>A taxa é</span>
+          <select id="fi-un"><option value="mes">ao mês</option><option value="ano">ao ano</option></select>
+        </label>
+      </div>
+      <label class="f"><span>Seguros e tarifas por mês</span><div class="money"><input id="fi-extra" inputmode="decimal" autocomplete="off" placeholder="0,00"></div><small>Opcional. Soma um valor fixo em cada parcela.</small></label>
+      <details class="how"><summary>Como calculamos</summary>
+        <ul>
+          <li>Valor financiado = valor do bem − entrada.</li>
+          <li>Price: todas as parcelas têm o mesmo valor. SAC: a parte do principal é fixa e a parcela cai com o tempo.</li>
+          <li>Taxa anual vira taxa mensal equivalente: (1 + taxa anual)^(1/12) − 1.</li>
+          <li>O resultado não inclui IOF, seguros obrigatórios nem tarifas do contrato. Compare sempre o CET.</li>
+        </ul>
+      </details>
+    </div>
+    <div class="result" aria-live="polite"><div id="r-fin"></div></div>
+  </div>
+
+  <div class="faq"><h2>Perguntas frequentes</h2><details><summary>Qual a diferença entre Price e SAC?</summary><p>No Price, todas as parcelas têm o mesmo valor. No SAC, a parte do principal é fixa e a parcela começa maior e vai caindo. Em geral o SAC custa menos no total, mas pesa mais no começo.</p></details><details><summary>O que é o CET?</summary><p>É o Custo Efetivo Total: reúne juros, tarifas, seguros e impostos. Esta calculadora usa só a taxa de juros que você digitar, então compare sempre o CET informado pelo banco.</p></details><details><summary>Como a taxa anual vira mensal?</summary><p>Pela fórmula (1 + taxa anual) elevado a 1/12, menos 1. É a taxa mensal equivalente, e não a taxa anual dividida por 12.</p></details></div>
+</section>
+
+<!-- RENDA FIXA -->
+<section class="view" id="v-renda-fixa" data-calc="rf" hidden>
+  <h1>CDB ou poupança: qual rende mais</h1>
+  <p class="lede">Compare o rendimento líquido do CDB, já com Imposto de Renda, com o da poupança. Conteúdo educativo, não é recomendação de investimento.</p>
+  <div class="grid">
+    <div class="form">
+      <div class="row2">
+        <label class="f"><span>Valor investido</span><div class="money"><input id="rf-valor" inputmode="decimal" autocomplete="off" placeholder="10.000,00"></div></label>
+        <label class="f"><span>Prazo em meses</span><input id="rf-meses" type="number" min="1" max="600" step="1" inputmode="numeric" placeholder="12"></label>
+      </div>
+      <div class="row2">
+        <label class="f"><span>CDI atual (% ao ano)</span><input id="rf-cdi" inputmode="decimal" autocomplete="off" placeholder="Veja no site do Banco Central"><small>Informe a taxa de hoje. Ela muda com a Selic.</small></label>
+        <label class="f"><span>Rentabilidade do CDB (% do CDI)</span><input id="rf-pct" inputmode="decimal" autocomplete="off" placeholder="100"></label>
+      </div>
+      <label class="f"><span>Selic atual (% ao ano)</span><input id="rf-selic" inputmode="decimal" autocomplete="off" placeholder="Veja no site do Banco Central"><small>Define a regra de rendimento da poupança.</small></label>
+      <details class="how"><summary>Como calculamos</summary>
+        <ul>
+          <li>CDB: taxa anual = CDI × percentual contratado, aplicada mês a mês.</li>
+          <li>Imposto de Renda sobre o rendimento: 22,5% até 180 dias, 20% até 360, 17,5% até 720 e 15% acima.</li>
+          <li>Poupança: 0,5% ao mês quando a Selic está acima de 8,5% ao ano. Abaixo disso, 70% da Selic. Não inclui a TR e não tem IR.</li>
+          <li>Não inclui IOF, taxas de corretora nem a garantia do FGC, que tem limite por instituição.</li>
+        </ul>
+      </details>
+    </div>
+    <div class="result" aria-live="polite"><div id="r-rf"></div></div>
+  </div>
+
+  <div class="faq"><h2>Perguntas frequentes</h2><details><summary>Por que comparar o rendimento líquido?</summary><p>Porque o Imposto de Renda é descontado do rendimento do CDB e a poupança de pessoa física não tem esse desconto. Só o valor líquido permite comparar de forma justa.</p></details><details><summary>Onde encontro o CDI e a Selic de hoje?</summary><p>No site do Banco Central. As taxas mudam, por isso a calculadora pede que você digite os valores atuais em vez de usar números fixos.</p></details><details><summary>Isso é recomendação de investimento?</summary><p>Não. É conteúdo educativo para entender como o rendimento é calculado. A calculadora não considera sua situação pessoal nem a garantia de cada produto.</p></details></div>
+</section>
+
+<!-- DÍVIDAS -->
+<section class="view" id="v-dividas" data-calc="dividas" hidden>
+  <h1>Qual dívida pagar primeiro</h1>
+  <p class="lede">Cadastre suas dívidas e compare duas estratégias: pagar primeiro os juros mais altos ou os saldos menores. Veja em quanto tempo você quita tudo.</p>
+  <div class="grid">
+    <div class="form">
+      <div class="debts" id="dv-list"></div>
+      <div class="debt-actions"><button type="button" class="btn" id="dv-add">Adicionar dívida</button></div>
+      <label class="f"><span>Quanto sobra por mês além das parcelas mínimas</span><div class="money"><input id="dv-extra" inputmode="decimal" autocomplete="off" placeholder="0,00"></div><small>Esse valor extra vai para a dívida escolhida pela estratégia.</small></label>
+      <details class="how"><summary>Como calculamos</summary>
+        <ul>
+          <li>Todo mês os juros entram no saldo, as parcelas mínimas são pagas e o valor extra vai para uma dívida só.</li>
+          <li>Quando uma dívida acaba, a parcela dela passa a ajudar a próxima.</li>
+          <li>Avalanche: começa pela maior taxa de juros. Costuma custar menos.</li>
+          <li>Bola de neve: começa pelo menor saldo. Quita as primeiras mais rápido, o que ajuda a manter a motivação.</li>
+        </ul>
+      </details>
+    </div>
+    <div class="result" aria-live="polite"><div id="r-dividas"></div></div>
+  </div>
+
+  <div class="faq"><h2>Perguntas frequentes</h2><details><summary>Avalanche ou bola de neve: qual escolher?</summary><p>A avalanche começa pela dívida com os juros mais altos e costuma custar menos. A bola de neve começa pelo menor saldo e dá motivação com vitórias rápidas. O melhor método é o que você consegue manter.</p></details><details><summary>E se a parcela mínima não cobrir os juros?</summary><p>A calculadora avisa que a dívida não quita. Nesse caso, aumente o valor extra ou tente renegociar a taxa e o prazo antes de continuar pagando.</p></details><details><summary>Os dados que digito são enviados?</summary><p>Não. Os números ficam só no seu navegador e não são enviados a lugar nenhum.</p></details></div>
+</section>
+
+<!-- MEI -->
+<section class="view" id="v-mei" data-calc="mei" hidden>
+  <h1>Você está perto do limite do MEI?</h1>
+  <p class="lede">Veja quanto do limite anual você já usou, quanto ainda pode faturar por mês e o valor estimado do DAS.</p>
+  <div class="grid">
+    <div class="form">
+      <div class="row2">
+        <label class="f"><span>Faturamento acumulado no ano</span><div class="money"><input id="mei-fat" inputmode="decimal" autocomplete="off" placeholder="45.000,00"></div></label>
+        <label class="f"><span>Meses de atividade no ano</span><input id="mei-meses" type="number" min="1" max="12" step="1" value="12" inputmode="numeric"><small>Use 12 se já era MEI em janeiro. Se abriu neste ano, conte o mês da abertura.</small></label>
+      </div>
+      <div class="row2">
+        <label class="f"><span>Meses que faltam até dezembro</span><input id="mei-restam" type="number" min="0" max="12" step="1" inputmode="numeric"><small>Inclua o mês atual.</small></label>
+        <label class="f"><span>Tipo de atividade</span>
+          <select id="mei-tipo"><option value="comercio">Comércio ou indústria</option><option value="servicos">Serviços</option><option value="ambos">Comércio e serviços</option></select>
+        </label>
+      </div>
+      <label class="f"><span>Salário mínimo vigente</span><div class="money"><input id="mei-sm" inputmode="decimal" autocomplete="off" value="1.621,00"></div><small>Confirme o valor atual. O DAS é 5% do salário mínimo mais ICMS e ISS.</small></label>
+      <details class="how"><summary>Como calculamos</summary>
+        <ul>
+          <li>Limite anual de R$ 81.000, ou R$ 6.750 por mês de atividade no ano de abertura.</li>
+          <li>Até 20% acima do limite, o MEI paga o DAS complementar sobre o excesso e continua no regime.</li>
+          <li>Acima de 20%, o desenquadramento vale desde o início do ano. Procure um contador.</li>
+          <li>DAS = 5% do salário mínimo + R$ 1 (comércio, ICMS) e/ou R$ 5 (serviços, ISS).</li>
+        </ul>
+      </details>
+    </div>
+    <div class="result" aria-live="polite"><div id="r-mei"></div></div>
+  </div>
+
+  <div class="faq"><h2>Perguntas frequentes</h2><details><summary>O que é o DAS do MEI?</summary><p>É a guia mensal única de pagamento do MEI. Reúne a contribuição ao INSS, que é um percentual do salário mínimo, e o ICMS e/ou ISS, conforme a atividade.</p></details><details><summary>O que acontece se passar do limite de faturamento?</summary><p>Até 20% acima do limite, o MEI paga o DAS complementar sobre o excesso e continua no regime. Acima disso, o desenquadramento vale desde o início do ano. Procure um contador.</p></details><details><summary>Como sei que o limite está atualizado?</summary><p>Confira o valor vigente no Portal do Empreendedor. A página usa o limite listado no rodapé e pode estar desatualizada se a regra mudar.</p></details></div>
+</section>
+
+<!-- CAIXA -->
+<section class="view" id="v-caixa" data-calc="caixa" hidden>
+  <h1>Seu caixa, sem planilha</h1>
+  <p class="lede">Anote o que entrou e o que saiu, veja o saldo do mês e quanto você já faturou no ano. Serve para MEI, autônomo e pequeno negócio.</p>
+  <div class="grid">
+    <div class="form">
+      <label class="f"><span>Mês em análise</span><input id="cx-mes" type="month"></label>
+      <div class="row2">
+        <label class="f"><span>Tipo</span><select id="cx-tipo"><option value="entrada">Entrada (recebi)</option><option value="saida">Saída (paguei)</option></select></label>
+        <label class="f"><span>Valor</span><div class="money"><input id="cx-valor" inputmode="decimal" autocomplete="off" placeholder="250,00"></div></label>
+      </div>
+      <div class="row2">
+        <label class="f"><span>Categoria</span><select id="cx-cat"></select></label>
+        <label class="f"><span>Data</span><input id="cx-data" type="date"></label>
+      </div>
+      <label class="f"><span>Descrição</span><input id="cx-desc" type="text" maxlength="80" autocomplete="off" placeholder="Corte de cabelo, compra de material, DAS"></label>
+      <div class="debt-actions"><button type="button" class="btn primary" id="cx-add">Adicionar lançamento</button></div>
+      <p class="msg" id="cx-msg" hidden></p>
+      <ul class="ledger" id="cx-list" aria-label="Lançamentos do mês"></ul>
+      <p class="hint" id="cx-store">Seus lançamentos ficam salvos só neste navegador. Se você limpar os dados do navegador, eles somem.</p>
+    </div>
+    <div class="result" aria-live="polite"><div id="r-caixa"></div></div>
+  </div>
+
+  <div class="faq"><h2>Perguntas frequentes</h2><details><summary>Onde meus lançamentos ficam salvos?</summary><p>Só neste navegador, neste aparelho. Eles não são enviados a nenhum servidor. Se você limpar os dados do navegador, eles somem.</p></details><details><summary>Posso usar em outro aparelho?</summary><p>Ainda não: cada navegador guarda o próprio registro. A versão Pro, em desenvolvimento, terá backup na nuvem.</p></details><details><summary>Como levo o faturamento para o Limite do MEI?</summary><p>Depois de lançar as entradas, use o botão Levar para o Limite do MEI. Revise as entradas antes: só entram no limite as vendas e serviços.</p></details></div>
+</section>
+
+<!-- PRO -->
+<section class="view" id="v-pro" data-calc="pro" hidden>
+  <h1>Conta Clara Pro</h1>
+  <p class="lede">O caixa e as ferramentas do MEI e do autônomo com backup na nuvem, para usar em qualquer aparelho. Em desenvolvimento.</p>
+  <ul class="pro-list">
+    <li><b>Caixa com backup na nuvem</b><span>Seus lançamentos salvos com segurança e disponíveis no celular e no computador.</span></li>
+    <li><b>Lembrete do DAS e do limite do MEI</b><span>Aviso antes do vencimento e quando o faturamento chegar perto do limite.</span></li>
+    <li><b>Recibos em PDF</b><span>Gere o recibo de cada serviço em poucos toques.</span></li>
+    <li><b>Cobrança por Pix</b><span>Envie a cobrança ao cliente e marque como paga.</span></li>
+    <li><b>Relatório mensal para o contador</b><span>Entradas e saídas organizadas, prontas para enviar.</span></li>
+  </ul>
+  <p class="soon">Valores e data de lançamento ainda não foram definidos. Quem entrar na lista avisa primeiro e ajuda a decidir o que construir.</p>
+  <p>
+    <a class="cta" id="pro-lista" href="#pro" hidden target="_blank" rel="noopener">Quero ser avisado</a>
+    <a class="cta alt" id="pro-parceria" href="#pro" hidden target="_blank" rel="noopener">Sou contador ou empresa: quero as calculadoras no meu site</a>
+  </p>
+  <p class="soon" id="pro-soon" hidden>O cadastro de interessados abre em breve.</p>
+</section>
+</main>
+
+<footer class="foot wrap">
+  <p><strong>Conteúdo educativo.</strong> Os resultados são estimativas e não substituem o cálculo do RH, do contador ou do banco. Convenção coletiva, faltas, médias de variáveis e regras do contrato podem mudar o valor. Nada aqui é recomendação de investimento, crédito ou financiamento.</p>
+  <p>Os dados digitados ficam só no seu navegador e não são enviados a lugar nenhum.</p>
+  <p class="legal-links"><a href="politica-de-privacidade.html">Política de privacidade</a><a href="termos-de-uso.html">Termos de uso</a></p>
+  <details>
+    <summary>Tabelas de referência usadas nas contas</summary>
+    <p>Valores de 2026 usados como referência. Confirme nos sites da Receita Federal e do INSS antes de tomar decisões.</p>
+    <div class="tablewrap"><table id="tab-inss"></table></div>
+    <div class="tablewrap"><table id="tab-ir"></table></div>
+    <div class="tablewrap"><table id="tab-misc"></table></div>
+  </details>
+</footer>
+
+<script src="app.js"></script>
+
+</body>
+</html>
