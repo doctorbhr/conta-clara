@@ -10,7 +10,7 @@
    ocultar: páginas que o parceiro não quer, por exemplo ["pro", "caixa"].
             Nomes: "decimo-terceiro", "rescisao", "financiamento", "renda-fixa", "dividas", "mei", "caixa", "pro". */
 window.CC_CONFIG = {
-  email: "bhremermts@gmail.com",
+  email: "bhlogistica93@gmail.com",
   interessadosUrl: "",
   parceriaUrl: "",
   marca: "",
