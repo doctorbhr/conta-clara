@@ -30,6 +30,14 @@ function calcIRRF(bruto, inss, deps) {
   return r2(imp);
 }
 
+function calcSalarioLiquido({ salario, extras, deps, outrosDescontos }) {
+  const bruto = r2(salario + extras);
+  const inss = calcINSS(bruto);
+  const ir = calcIRRF(bruto, inss, deps);
+  outrosDescontos = r2(outrosDescontos);
+  return { bruto, inss, ir, outrosDescontos, liquido: r2(bruto - inss - ir - outrosDescontos) };
+}
+
 function parseBR(s) {
   s = String(s == null ? "" : s).replace(/[R$\s]/g, "");
   if (!s) return NaN;
@@ -387,6 +395,27 @@ function caixaResumo(items, ym) {
     });
   }
 
+  /* ---------- Salário líquido ---------- */
+  function runSalarioLiquido() {
+    var box = $("r-salario-liquido"), sal = num("sl-sal");
+    if (!(sal > 0)) return empty(box, "Seu holerite aparece aqui.", "Digite o salário bruto para ver a conta.");
+    var extras = opt("sl-ext"), outrosDescontos = opt("sl-outros");
+    if (extras < 0 || outrosDescontos < 0) return empty(box, "Confira os valores.", "Extras e outros descontos não podem ser negativos.", true);
+    var r = calcSalarioLiquido({ salario: sal, extras: extras, deps: +$("sl-dep").value, outrosDescontos: outrosDescontos });
+    receipt(box, {
+      title: "Salário líquido",
+      rows: [
+        { label: "Salário bruto", value: brl(r.bruto) },
+        { k: "head", label: "Descontos estimados" },
+        { k: "minus", label: "INSS", value: brl(r.inss) },
+        { k: "minus", label: "Imposto de Renda", value: brl(r.ir) },
+        { k: "minus", label: "Outros descontos", value: brl(r.outrosDescontos) }
+      ],
+      total: { label: "Salário líquido, estimado", value: brl(r.liquido) },
+      notes: ["O cálculo considera o salário e as médias informadas, com as tabelas de 2026. Benefícios e regras específicas da folha podem alterar o valor."]
+    });
+  }
+
   /* ---------- Rescisão ---------- */
   var AVISO_LABELS = {
     sem_justa: ["Trabalhado (cumpri o aviso)", "Indenizado (a empresa me dispensou de cumprir)"],
@@ -730,7 +759,7 @@ function caixaResumo(items, ym) {
   carregar(); syncCats();
   $("cx-data").value = hoje(); $("cx-mes").value = hoje().slice(0, 7);
 
-  var RUN = { ferias: runFerias, decimo: runDecimo, rescisao: runRescisao, fin: runFin, rf: runRF, dividas: runDividas, mei: runMEI, caixa: runCaixa };
+  var RUN = { ferias: runFerias, decimo: runDecimo, salarioLiquido: runSalarioLiquido, rescisao: runRescisao, fin: runFin, rf: runRF, dividas: runDividas, mei: runMEI, caixa: runCaixa };
 
   document.addEventListener("input", function (e) {
     var sec = e.target.closest ? e.target.closest("[data-calc]") : null;
@@ -740,17 +769,18 @@ function caixaResumo(items, ym) {
   });
 
   /* Dependentes */
-  ["fe-dep", "dt-dep"].forEach(function (id) {
+  ["fe-dep", "dt-dep", "sl-dep"].forEach(function (id) {
     for (var i = 0; i <= 6; i++) { var o = el("option", null, i === 0 ? "Nenhum" : String(i)); o.value = String(i); $(id).appendChild(o); }
   });
   syncAviso();
 
   /* Navegação por #hash */
-  var VIEWS = ["ferias", "decimo-terceiro", "rescisao", "financiamento", "renda-fixa", "dividas", "mei", "caixa", "pro"];
+  var VIEWS = ["ferias", "decimo-terceiro", "salario-liquido", "rescisao", "financiamento", "renda-fixa", "dividas", "mei", "caixa", "pro"];
   var FORCED = document.documentElement.getAttribute("data-view");
   var TITLES = {
     "ferias": "Calculadora de férias",
     "decimo-terceiro": "Calculadora de 13º salário",
+    "salario-liquido": "Calculadora de salário líquido",
     "rescisao": "Calculadora de rescisão",
     "financiamento": "Calculadora de financiamento",
     "renda-fixa": "CDB ou poupança: qual rende mais",

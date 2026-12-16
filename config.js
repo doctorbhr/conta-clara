@@ -8,7 +8,7 @@
    corPrincipal: cor dos botões e destaques, no formato #RRGGBB. Deixe "" para manter o azul.
    corDestaque: cor do marca-texto amarelo, no formato #RRGGBB. Deixe "" para manter.
    ocultar: páginas que o parceiro não quer, por exemplo ["pro", "caixa"].
-            Nomes: "decimo-terceiro", "rescisao", "financiamento", "renda-fixa", "dividas", "mei", "caixa", "pro". */
+            Nomes: "decimo-terceiro", "salario-liquido", "rescisao", "financiamento", "renda-fixa", "dividas", "mei", "caixa", "pro". */
 window.CC_CONFIG = {
   email: "bhlogistica93@gmail.com",
   interessadosUrl: "",
