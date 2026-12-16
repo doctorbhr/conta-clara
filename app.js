@@ -43,6 +43,10 @@ function parseBR(s) {
   return Number.isFinite(n) ? n : NaN;
 }
 
+function shareResultText(title, value, url) {
+  return title + ": " + value + " " + url;
+}
+
 function calcFerias({ salario, extras, vender, deps }) {
   const base = salario + extras;
   const dias = vender ? 20 : 30;
@@ -339,6 +343,30 @@ function caixaResumo(items, ym) {
       o.notes.forEach(function (x) { n.appendChild(el("li", null, x)); });
       body.appendChild(n);
     }
+    if (o.share !== false) {
+      var text = shareResultText(o.shareTitle || o.title, o.shareValue || o.total.value, location.href);
+      var actions = el("div", "btn-row share-actions");
+      var whatsapp = el("a", "btn primary", "Mandar no WhatsApp");
+      whatsapp.href = "https://wa.me/?text=" + encodeURIComponent(text);
+      whatsapp.target = "_blank";
+      whatsapp.rel = "noopener noreferrer";
+      actions.appendChild(whatsapp);
+      var copy = el("button", "btn", "Copiar resultado");
+      copy.type = "button";
+      var copyTimeout;
+      copy.addEventListener("click", function () {
+        var message = navigator.clipboard && navigator.clipboard.writeText
+          ? navigator.clipboard.writeText(text).then(function () { return "Copiado"; }, function () { return "Não foi possível copiar"; })
+          : Promise.resolve("Não foi possível copiar");
+        message.then(function (label) {
+          copy.textContent = label;
+          clearTimeout(copyTimeout);
+          copyTimeout = setTimeout(function () { copy.textContent = "Copiar resultado"; }, 2000);
+        });
+      });
+      actions.appendChild(copy);
+      body.appendChild(actions);
+    }
     box.appendChild(body);
     box.appendChild(el("div", "edge"));
   }
@@ -362,7 +390,7 @@ function caixaResumo(items, ym) {
     rows.push({ k: "minus", label: "Imposto de Renda", value: brl(r.ir) });
     var notes = ["Por lei, as férias são pagas até 2 dias antes do início do descanso."];
     if (r.abono > 0) notes.push("O abono pecuniário não tem INSS nem Imposto de Renda.");
-    receipt(box, { title: "Férias", rows: rows, total: { label: "Você recebe, estimado", value: brl(r.liquido) }, notes: notes });
+    receipt(box, { title: "Férias", shareTitle: "Minhas férias", shareValue: brl(r.liquido) + " líquido", rows: rows, total: { label: "Você recebe, estimado", value: brl(r.liquido) }, notes: notes });
   }
 
   /* ---------- 13º ---------- */
@@ -373,6 +401,8 @@ function caixaResumo(items, ym) {
     var r = calcDecimo({ salario: sal, extras: opt("dt-ext"), meses: meses, deps: +$("dt-dep").value });
     receipt(box, {
       title: "13º salário",
+      shareTitle: "Meu 13º salário",
+      shareValue: brl(r.liquido) + " líquido",
       rows: [
         { label: "13º bruto (" + meses + "/12)", value: brl(r.bruto) },
         { k: "head", label: "Descontos estimados" },
@@ -441,7 +471,7 @@ function caixaResumo(items, ym) {
     if (tipo === "justa") notes.push("Na justa causa não há 13º e férias proporcionais, multa nem saque do FGTS.");
     if (r.pctMulta > 0 && !(o.fgts > 0)) notes.push("Informe o saldo do FGTS para incluir a multa na conta.");
     if (r.aviso > 0) notes.push("Com " + r.anos + (r.anos === 1 ? " ano" : " anos") + " de casa, o aviso completo seria de " + r.diasAvisoFull + " dias.");
-    receipt(box, { title: "Rescisão", rows: rows, total: { label: "Você recebe, antes do IR, estimado", value: brl(r.liquido) }, notes: notes });
+    receipt(box, { title: "Rescisão", shareTitle: "Minha rescisão", shareValue: brl(r.liquido) + " líquido estimado antes do IR", rows: rows, total: { label: "Você recebe, antes do IR, estimado", value: brl(r.liquido) }, notes: notes });
   }
 
   /* ---------- Financiamento ---------- */
@@ -494,6 +524,8 @@ function caixaResumo(items, ym) {
     var razao = r.razao.toLocaleString("pt-BR", { minimumFractionDigits: 2, maximumFractionDigits: 2 });
     receipt(box, {
       title: "Financiamento",
+      shareTitle: "Meu financiamento",
+      shareValue: brl(r.totalPago) + " no total",
       rows: rows,
       total: { label: "Você paga no total, entrada inclusa", value: brl(r.totalPago) },
       chart: buildChart(r.anos),
@@ -520,6 +552,8 @@ function caixaResumo(items, ym) {
     if (Number.isFinite(r.pctEq)) notes.push("Neste prazo, o CDB passa a poupança a partir de cerca de " + r.pctEq.toLocaleString("pt-BR", { maximumFractionDigits: 0 }) + "% do CDI.");
     receipt(box, {
       title: "CDB x poupança",
+      shareTitle: "Minha comparação CDB x poupança",
+      shareValue: vence + " rende mais, diferença de " + brl(Math.abs(r.diff)),
       rows: [
         { k: "head", label: "CDB" },
         { label: "Valor bruto no fim do prazo", value: brl(r.brutoCdb) },
@@ -604,6 +638,8 @@ function caixaResumo(items, ym) {
     notes.push("Antes de pagar, tente negociar taxa e prazo. Conteúdo educativo, não é aconselhamento financeiro.");
     receipt(box, {
       title: "Plano para quitar",
+      shareTitle: "Meu plano para quitar dívidas",
+      shareValue: best.quitada ? fmtMeses(best.meses) : "Não quita",
       rows: rows,
       total: best.quitada ? { label: "Melhor caminho: " + bestName + ", livre das dívidas em", value: fmtMeses(best.meses) } : { label: "Resultado", value: "Não quita" },
       notes: notes
@@ -632,7 +668,7 @@ function caixaResumo(items, ym) {
     if (r.zona === "acima") notes.push("Acima de 20% do limite: o desenquadramento vale desde o início do ano. Procure um contador.");
     notes.push("Confirme o limite e o salário mínimo vigentes no Portal do Empreendedor.");
     var tot = el("span"); void tot;
-    receipt(box, { title: "Limite do MEI", rows: rows, total: { label: "Você já usou do limite", value: (r.usado * 100).toLocaleString("pt-BR", { maximumFractionDigits: 1 }) + "%" }, notes: notes });
+    receipt(box, { title: "Limite do MEI", shareTitle: "Meu limite do MEI", shareValue: (r.usado * 100).toLocaleString("pt-BR", { maximumFractionDigits: 1 }) + "% do limite usado", rows: rows, total: { label: "Você já usou do limite", value: (r.usado * 100).toLocaleString("pt-BR", { maximumFractionDigits: 1 }) + "%" }, notes: notes });
     var body = box.querySelector(".total");
     var m = el("div", "meter"), bar = el("i", r.usado > 1 ? "over" : ""); bar.style.width = Math.min(100, r.usado * 100) + "%"; m.appendChild(bar);
     var cap = el("div", "meter-cap"); cap.appendChild(el("span", null, "0")); cap.appendChild(el("span", null, "Limite"));
@@ -695,6 +731,7 @@ function caixaResumo(items, ym) {
     }
     receipt(box, {
       title: "Resumo do mês",
+      share: false,
       rows: [
         { label: "Entradas", value: brl(r.ent) },
         { k: "minus", label: "Saídas", value: brl(r.sai) },
