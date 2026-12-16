@@ -2,9 +2,12 @@
 const fs = require("fs");
 const html = fs.readFileSync(__dirname + "/app.js", "utf8");
 const src = html.slice(html.indexOf("/*LOGIC_START*/"), html.indexOf("/*LOGIC_END*/"));
-const L = new Function(src + "; return { calcINSS, calcIRRF, parseBR, calcFerias, calcDecimo, calcRescisao, calcFin, calcRendaFixa, simDividas, calcMEI, caixaResumo, parseISO, INSS, IR, MEI };")();
+const L = new Function(src + "; return { calcINSS, calcIRRF, parseBR, shareResultText, calcFerias, calcDecimo, calcRescisao, calcFin, calcRendaFixa, simDividas, calcMEI, caixaResumo, parseISO, INSS, IR, MEI };")();
 let falhas = 0;
 const eq = (nome, got, want, tol = 0.011) => { const ok = Math.abs(got - want) <= tol; if (!ok) falhas++; console.log((ok ? "ok    " : "FALHOU") + " " + nome + " -> " + got + (ok ? "" : " (esperado " + want + ")")); };
+const share = L.shareResultText("Minhas férias", "R$ 3.631,40 líquido", "https://contaclara.app/#ferias");
+if (share !== "Minhas férias: R$ 3.631,40 líquido https://contaclara.app/#ferias") falhas++;
+console.log((share === "Minhas férias: R$ 3.631,40 líquido https://contaclara.app/#ferias" ? "ok    " : "FALHOU") + " texto de compartilhamento inclui só título, valor e link");
 // Valores esperados calculados a mão a partir das tabelas atuais. Se atualizar as tabelas, recalcule de forma independente.
 eq("INSS sobre 1621,00", L.calcINSS(1621), 121.58, 0.02);
 eq("INSS sobre 3000", L.calcINSS(3000), 248.60);
