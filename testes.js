@@ -19,7 +19,7 @@ eq("parseBR 3.500,50", L.parseBR("3.500,50"), 3500.5);
 eq("parseBR 1.234.567", L.parseBR("1.234.567"), 1234567);
 const check = (nome, ok) => { if (!ok) falhas++; console.log((ok ? "ok    " : "FALHOU") + " " + nome); };
 const pages = fs.readdirSync(__dirname).filter(name => name.endsWith(".html"));
-const plain = text => text.replace(/<[^>]*>/g, "").replace(/&amp;/g, "&").replace(/&quot;/g, '"').replace(/&#39;/g, "'").replace(/&lt;/g, "<").replace(/&gt;/g, ">").replace(/\s+/g, " ").trim();
+const plain = text => text.replace(/\s+/g, " ").trim();
 for (const page of pages) {
   const source = fs.readFileSync(__dirname + "/" + page, "utf8");
   check(`${page}: favicon`, source.includes('rel="icon" type="image/svg+xml" href="favicon.svg"'));
